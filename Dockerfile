@@ -6,7 +6,7 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=0.0.13
 
-RUN apk add --no-cache ca-certificates tar wget \
+RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle tar wget \
     && case "${TARGETARCH}" in \
          amd64 | arm64) ;; \
          *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} \
     go build -trimpath -buildvcs=false -ldflags="-s -w" -o /usr/bin/anytls-server ./cmd/server
 
-FROM alpine:3.24
+FROM alpine:3.24 AS runtime
 
 ARG VERSION=0.0.13
 
@@ -41,7 +41,7 @@ EXPOSE 8443
 COPY --from=builder /usr/bin/anytls-server /usr/bin/anytls-server
 COPY entrypoint.sh /entrypoint.sh
 
-RUN apk add --no-cache --upgrade libcrypto3 libssl3 \
+RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle libcrypto3 libssl3 \
     && chmod +x /entrypoint.sh
 
 WORKDIR /
