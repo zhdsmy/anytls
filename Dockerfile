@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} \
     go build -trimpath -buildvcs=false -ldflags="-s -w" -o /usr/bin/anytls-server ./cmd/server
 
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 ARG VERSION=0.0.13
 
